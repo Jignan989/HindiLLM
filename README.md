@@ -1,17 +1,15 @@
-# HindiLLM: A Transformer Language Model Built from Scratch
+# HindiLLM: A Hindi Language Model Built from Scratch
 
-HindiLLM is an end-to-end autoregressive language-modeling project for Hindi. It implements a Byte Pair Encoding (BPE) tokenizer, a decoder-only Transformer, and the complete training and evaluation pipeline using PyTorch.
-
-The project was developed as part of IIT Delhi's COL772 coursework and focuses on implementing the core components of a language model directly rather than relying on a pretrained model or a high-level Transformer library.
+HindiLLM is an end-to-end autoregressive language model for Hindi, written in PyTorch. Every core component is implemented directly: a Byte Pair Encoding (BPE) tokenizer, a decoder-only Transformer, and the full training and evaluation pipeline. No pretrained model or high-level Transformer library is used.
 
 ## Highlights
 
-- Implemented a deterministic BPE tokenizer from scratch, including vocabulary construction, merge learning, serialization, unknown-token handling, and exact text reconstruction.
-- Built a decoder-only Transformer with causal multi-head self-attention, sinusoidal positional encodings, pre-layer normalization, residual connections, and GELU feed-forward blocks.
-- Added support for standard scaled dot-product attention and tanh-clipped attention.
-- Developed a next-token training pipeline with dynamic padding, attention masks, mixed-precision training, gradient accumulation, gradient clipping, cosine learning-rate decay, checkpointing, and early stopping.
-- Used tied input and output embeddings to reduce the parameter count and improve parameter efficiency.
-- Produced a portable model checkpoint and tokenizer that pass the repository's end-to-end compatibility checker.
+- **Tokenizer from scratch:** a deterministic BPE tokenizer covering vocabulary construction, merge learning, serialization, unknown-token handling and exact text reconstruction.
+- **Decoder-only Transformer:** causal multi-head self-attention, sinusoidal positional encodings, pre-layer normalization, residual connections and GELU feed-forward blocks.
+- **Two attention variants:** standard scaled dot-product attention and tanh-clipped attention.
+- **Complete training pipeline:** next-token prediction with dynamic padding, attention masks, mixed-precision training, gradient accumulation, gradient clipping, cosine learning-rate decay, checkpointing and early stopping.
+- **Parameter-efficient design:** tied input and output embeddings reduce the parameter count.
+- **Portable artifacts:** the saved model checkpoint and tokenizer pass an end-to-end compatibility check.
 
 ## Model and Tokenizer
 
@@ -27,7 +25,7 @@ The project was developed as part of IIT Delhi's COL772 coursework and focuses o
 | Vocabulary size | 26,305 tokens |
 | Context behavior | Causal next-token prediction |
 
-Tokenizer evaluation on the 5,000-sentence validation corpus:
+Tokenizer results on a 5,000-sentence validation corpus:
 
 | Metric | Result |
 | --- | ---: |
@@ -35,7 +33,7 @@ Tokenizer evaluation on the 5,000-sentence validation corpus:
 | Out-of-vocabulary rate | 0.00% |
 | Compression ratio | 0.2198 tokens per character |
 
-The included final checkpoint was trained on the complete available corpus. The reported tokenizer metrics are descriptive measurements of the included artifact; they are not intended as comparisons with external models.
+The final checkpoint was trained on the full available corpus. The tokenizer metrics describe the included artifact and are not meant as comparisons with external models.
 
 ## Architecture
 
@@ -61,16 +59,16 @@ Tied vocabulary projection
 Next-token logits
 ```
 
-Padding and future tokens are excluded through a combined padding and causal attention mask. During training, each token sequence is shifted by one position to construct next-token inputs and labels.
+A combined padding and causal attention mask keeps the model from attending to padding or future tokens. During training, each token sequence is shifted by one position to create next-token inputs and labels.
 
 ## Repository Structure
 
 ```text
 .
-├── data/                       # Tokenizer, training, and validation corpora
+├── data/                       # Tokenizer, training and validation corpora
 ├── parta/
 │   ├── model.py                # Transformer and batching implementation
-│   └── check.py                # Model correctness runner
+│   └── check.py                # Model correctness checks
 ├── partb/
 │   ├── bpe_tokenizer.py        # BPE tokenizer implementation
 │   ├── train_tokenizer.py      # Tokenizer training entry point
@@ -81,7 +79,7 @@ Padding and future tokens are excluded through a combined padding and causal att
 │   ├── utils.py                # Dataset and checkpoint utilities
 │   └── final_model/            # Trained model checkpoint
 ├── model_format_checker.py     # End-to-end compatibility check
-└── run_part*.sh                # Assignment entry-point scripts
+└── run_part*.sh                # Shell entry points for each component
 ```
 
 ## Getting Started
@@ -93,7 +91,7 @@ Padding and future tokens are excluded through a combined padding and causal att
 - NumPy
 - tqdm
 
-Install the Python dependencies in an isolated environment:
+Install the dependencies in an isolated environment:
 
 ```bash
 python3 -m venv .venv
@@ -110,7 +108,7 @@ python3 -m partb.train_tokenizer \
   --output_tokenizer_path ./partb/final_tokenizer/
 ```
 
-The default requested vocabulary size is 28,000. Training can stop earlier when no sufficiently frequent merge candidates remain.
+The default target vocabulary size is 28,000. Training stops early if no sufficiently frequent merge candidates remain.
 
 ### Evaluate the tokenizer
 
@@ -131,7 +129,7 @@ python3 -m partc.train_model \
   --output_model_path ./partc/final_model/
 ```
 
-Architecture and optimization settings can be changed through command-line arguments. Run the following command for the complete list:
+Architecture and optimization settings are configurable through command-line arguments. To see the full list:
 
 ```bash
 python3 -m partc.train_model --help
@@ -145,7 +143,7 @@ python3 model_format_checker.py \
   --tokenizer_path ./partb/final_tokenizer/
 ```
 
-This check loads both artifacts, tokenizes a batch of Hindi sentences, applies dynamic padding, runs inference, and verifies the output dimensions.
+This loads both artifacts, tokenizes a batch of Hindi sentences, applies dynamic padding, runs inference and checks the output dimensions.
 
 ## Training Features
 
@@ -154,11 +152,11 @@ This check loads both artifacts, tokenizes a batch of Hindi sentences, applies d
 - Warm-up followed by cosine learning-rate decay
 - Gradient accumulation and norm clipping
 - CUDA automatic mixed precision when available
-- Validation loss, perplexity, and bits-per-character tracking
+- Validation loss, perplexity and bits-per-character tracking
 - Early stopping based on validation bits per character
 - Best-checkpoint selection and CPU-portable serialization
 - Optional full-corpus final training mode
 
-## Technical Scope
+## Scope
 
-This repository is an educational implementation intended to demonstrate the mechanics of tokenization and autoregressive Transformer training. Its scale and dataset are considerably smaller than production large language models, and it should not be interpreted as a general-purpose conversational Hindi model.
+HindiLLM is a learning-focused implementation that shows how tokenization and autoregressive Transformer training work end to end. Its model size and dataset are far smaller than those of production large language models, and it is not a general-purpose conversational Hindi model.
